@@ -18,3 +18,4 @@ def test_predict_minimal_fields():
     assert r.status_code == 200, r.text
     body = r.json()
     assert isinstance(body["prediction"], float)
+    assert round(body["prediction"], 2) == 144796.46

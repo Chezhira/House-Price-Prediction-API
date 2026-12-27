@@ -78,16 +78,5 @@
   "Sale_Type",
   "Sale_Condition",
   "Longitude",
-  "Latitude",
-  "Total_Liv_Area",
-  "LivArea_per_Room",
-  "Bsmt_Ratio",
-  "House_Age",
-  "Remodeled",
-  "Years_Since_Remodel",
-  "Kitchen_Qual_num",
-  "Exter_Qual_num",
-  "Heating_QC_num",
-  "Log_Gr_Liv_Area",
-  "Log_Total_Bsmt_SF"
+  "Latitude"
 ]
