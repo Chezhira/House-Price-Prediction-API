@@ -1,7 +1,7 @@
 ﻿import json
 from pathlib import Path
 from functools import lru_cache
-from catboost import CatBoostRegressor
+
 
 from .config import settings
 
@@ -26,10 +26,15 @@ def load_artifacts():
     if not model_path.exists():
         raise FileNotFoundError(f"Model file not found: {model_path.resolve()}")
 
+    from catboost import CatBoostRegressor
     model = CatBoostRegressor()
     model.load_model(str(model_path))
 
     feature_columns = json.loads(paths["feature_columns"].read_text(encoding="utf-8"))
     cat_cols = json.loads(paths["cat_cols"].read_text(encoding="utf-8"))
 
+    if (not feature_columns or len(feature_columns) != len(set(feature_columns))
+            or list(model.feature_names_) != feature_columns
+            or [feature_columns[i] for i in model.get_cat_feature_indices()] != cat_cols):
+        raise ValueError("Model and feature manifest differ")
     return model, feature_columns, cat_cols
