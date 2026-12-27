@@ -24,6 +24,13 @@ def health():
     return {"status": "ok", "model_version": settings.model_version}
 
 def _predict_from_records(records: list[dict]) -> list[float]:
+    import math
+    if not records:
+        raise ValueError("Empty prediction batch")
+    for row in records:
+        area = row.get("Gr_Liv_Area")
+        if type(area) not in (int, float) or not math.isfinite(area) or area <= 0:
+            raise ValueError("A positive living area is required")
     model, feature_columns, cat_cols = load_artifacts()
 
     df = pd.DataFrame(records)
@@ -34,6 +41,8 @@ def _predict_from_records(records: list[dict]) -> list[float]:
     X = sanitize_numeric_cols(X, cat_cols)
 
     preds = model.predict(X)
+    if len(preds) != len(records) or any(not math.isfinite(p) for p in preds):
+        raise ValueError("Invalid prediction output")
     return [float(p) for p in preds]
 
 @app.post("/predict", response_model=PredictResponse, responses={400: {"model": ErrorResponse}})
